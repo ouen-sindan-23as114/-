@@ -188,7 +188,43 @@ const imageResultView = document.getElementById("image-result-view");
 const generatedResultImage = document.getElementById("generated-result-image");
 const imageResultStatus = document.getElementById("image-result-status");
 let resultImageFile = null;
+let resultPdfUrl = null;
+const openPdfLink = document.getElementById("open-pdf-link");
 let imageGeneration = 0;
+
+async function makeResultPdf(canvas) {
+  const jpg = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", .94));
+  if (!jpg) throw new Error("PDF用画像を作成できませんでした");
+  const imageBytes = new Uint8Array(await jpg.arrayBuffer());
+  const encoder = new TextEncoder();
+  const chunks = [];
+  const offsets = [0];
+  let length = 0;
+  function add(data) {
+    const bytes = typeof data === "string" ? encoder.encode(data) : data;
+    chunks.push(bytes);
+    length += bytes.length;
+  }
+  function object(number, content) {
+    offsets[number] = length;
+    add(number + " 0 obj\n" + content + "\nendobj\n");
+  }
+  add("%PDF-1.4\n");
+  object(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  object(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  object(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 252.283 360] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
+  offsets[4] = length;
+  add("4 0 obj\n<< /Type /XObject /Subtype /Image /Width " + canvas.width + " /Height " + canvas.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + imageBytes.length + " >>\nstream\n");
+  add(imageBytes);
+  add("\nendstream\nendobj\n");
+  const commands = "q\n252.283 0 0 360 0 0 cm\n/Im0 Do\nQ\n";
+  object(5, "<< /Length " + encoder.encode(commands).length + " >>\nstream\n" + commands + "endstream");
+  const xref = length;
+  add("xref\n0 6\n0000000000 65535 f \n");
+  for (let i = 1; i <= 5; i++) add(String(offsets[i]).padStart(10, "0") + " 00000 n \n");
+  add("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF");
+  return new Blob(chunks, { type: "application/pdf" });
+}
 
 function drawTextInBox(ctx, value, box, initialSize) {
   const paragraphs = value.split(/\r?\n/);
@@ -222,6 +258,7 @@ async function showResultImage() {
   imageResultView.hidden = false;
   generatedResultImage.hidden = true;
   resultImageFile = null;
+  openPdfLink.hidden = true;
   retryButton.hidden = true;
   imageResultStatus.textContent = "画像を準備中…";
   try {
@@ -247,7 +284,13 @@ async function showResultImage() {
     const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
     if (!blob) throw new Error("画像を作成できませんでした");
     if (generation !== imageGeneration) return;
-    resultImageFile = new File([blob], "ouen-style-result.png", { type: "image/png" });
+    const pdf = await makeResultPdf(canvas);
+    if (generation !== imageGeneration) return;
+    if (resultPdfUrl) URL.revokeObjectURL(resultPdfUrl);
+    resultPdfUrl = URL.createObjectURL(pdf);
+    openPdfLink.href = resultPdfUrl;
+    openPdfLink.hidden = false;
+    resultImageFile = new File([pdf], "ouen-style-result.pdf", { type: "application/pdf" });
     generatedResultImage.src = canvas.toDataURL("image/png");
     generatedResultImage.hidden = false;
     imageResultStatus.textContent = "";
@@ -260,13 +303,13 @@ async function showResultImage() {
 
 document.getElementById("share-image-button").addEventListener("click", async () => {
   if (!resultImageFile || !navigator.share || !navigator.canShare || !navigator.canShare({ files: [resultImageFile] })) {
-    imageResultStatus.textContent = "画像を長押しして写真に保存し、写真アプリから共有してプリントしてください。";
+    imageResultStatus.textContent = "「PDFを開く」を押して、共有メニューからプリントしてください。";
     return;
   }
   try {
     await navigator.share({ files: [resultImageFile], title: "応援スタイル診断" });
   } catch (error) {
-    if (error.name !== "AbortError") imageResultStatus.textContent = "共有できませんでした。画像を長押しして保存し、写真アプリからプリントしてください。";
+    if (error.name !== "AbortError") imageResultStatus.textContent = "共有できませんでした。「PDFを開く」からプリントしてください。";
   }
 });
 
