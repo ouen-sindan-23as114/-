@@ -148,3 +148,6 @@ h2 { margin: 0; font-size: clamp(1.35rem, 4vw, 1.7rem); line-height: 1.6; letter
   .special-field { font-family: var(--font-main); font-size: 3.2mm; font-weight: 400; line-height: 1.35; white-space: pre-wrap; }
   .special-name { font-size: 4mm; }
 }
+
+#image-result-view { text-align: center; }
+#image-result-view p { color: var(--muted); font-size: .9rem; line-height: 1.7; }

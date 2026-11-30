@@ -180,8 +180,96 @@ function restartDiagnosis() {
 document.getElementById("restart-button").addEventListener("click", restartDiagnosis);
 document.getElementById("special-restart-button").addEventListener("click", restartDiagnosis);
 
+const imageResultView = document.getElementById("image-result-view");
+const generatedResultImage = document.getElementById("generated-result-image");
+const imageResultStatus = document.getElementById("image-result-status");
+let resultImageFile = null;
+
+function drawTextInBox(ctx, value, box, initialSize) {
+  const paragraphs = value.split(/\r?\n/);
+  let size = initialSize, lines = [];
+  while (size >= 15) {
+    ctx.font = '400 ' + size + 'px "vdl-logog", "Noto Sans JP", sans-serif';
+    lines = [];
+    for (const paragraph of paragraphs) {
+      let line = "";
+      for (const char of Array.from(paragraph)) {
+        if (line && ctx.measureText(line + char).width > box.width) {
+          lines.push(line);
+          line = char;
+        } else line += char;
+      }
+      lines.push(line);
+    }
+    if (lines.length * size * 1.35 <= box.height) break;
+    size -= 1;
+  }
+  const lineHeight = size * 1.35;
+  ctx.fillStyle = "#29252d";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  lines.forEach((line, i) => ctx.fillText(line, box.x + box.width / 2, box.y + (box.height - lines.length * lineHeight) / 2 + lineHeight * (i + .5), box.width));
+}
+
+async function showResultImage() {
+  const button = document.getElementById("print-button");
+  button.disabled = true;
+  button.textContent = "画像を準備中…";
+  try {
+    prepareSpecialResult();
+    const source = specialResultView.querySelector("img");
+    if (!source.complete || !source.naturalWidth) {
+      await new Promise((resolve, reject) => {
+        source.addEventListener("load", resolve, { once: true });
+        source.addEventListener("error", reject, { once: true });
+      });
+    }
+    if (document.fonts) await document.fonts.ready;
+    const canvas = document.createElement("canvas");
+    canvas.width = source.naturalWidth;
+    canvas.height = source.naturalHeight;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(source, 0, 0);
+    const w = canvas.width, h = canvas.height;
+    const first = Number(specialResultView.dataset.card) === 1;
+    drawTextInBox(ctx, state.profile.name, { x: w*.08, y: h*(first ? .512 : .522), width: w*.84, height: h*.045 }, w*.035);
+    drawTextInBox(ctx, state.profile.favorite, { x: w*.08, y: h*.642, width: w*.84, height: h*.075 }, w*.029);
+    drawTextInBox(ctx, state.profile.message, { x: w*.08, y: h*(first ? .801 : .805), width: w*.84, height: h*.125 }, w*.027);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("画像を作成できませんでした");
+    resultImageFile = new File([blob], "ouen-style-result.png", { type: "image/png" });
+    generatedResultImage.src = canvas.toDataURL("image/png");
+    imageResultStatus.textContent = "";
+    resultView.hidden = true;
+    imageResultView.hidden = false;
+    window.scrollTo(0, 0);
+  } catch (error) {
+    alert("画像を作成できませんでした。通信状態を確認してもう一度お試しください。");
+  } finally {
+    button.disabled = false;
+    button.textContent = "結果を画像で表示";
+  }
+}
+
+document.getElementById("share-image-button").addEventListener("click", async () => {
+  if (!resultImageFile || !navigator.share || !navigator.canShare || !navigator.canShare({ files: [resultImageFile] })) {
+    imageResultStatus.textContent = "画像を長押しして写真に保存し、写真アプリから共有してプリントしてください。";
+    return;
+  }
+  try {
+    await navigator.share({ files: [resultImageFile], title: "応援スタイル診断" });
+  } catch (error) {
+    if (error.name !== "AbortError") imageResultStatus.textContent = "共有できませんでした。画像を長押しして保存し、写真アプリからプリントしてください。";
+  }
+});
+
+document.getElementById("back-to-result-button").addEventListener("click", () => {
+  imageResultView.hidden = true;
+  resultView.hidden = false;
+});
+
 function printResult() {
-  window.print();
+  showResultImage();
 }
 
 document.getElementById("print-button").addEventListener("click", printResult);
