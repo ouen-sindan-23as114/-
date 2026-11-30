@@ -95,19 +95,18 @@
           </div>
         </section>
         <div class="result-actions">
-  <button class="print-result" type="button" id="print-button">結果を画像で表示</button>
   <button class="restart" type="button" id="restart-button">もう一度診断する</button>
 </div>
       </div>
 
       <section id="image-result-view" hidden aria-label="印刷用画像">
-        <h2>結果を画像で表示</h2>
+        <h2>印刷用画像</h2>
         <p>「画像を共有」から「プリント」を選んでください。共有できない場合は画像を長押しして保存できます。</p>
         <img id="generated-result-image" alt="診断結果のカード画像" style="display:block;width:100%;max-width:420px;height:auto;margin:16px auto">
         <p id="image-result-status" role="status"></p>
         <div class="result-actions">
           <button class="print-result" type="button" id="share-image-button">画像を共有</button>
-          <button class="restart" type="button" id="back-to-result-button">診断結果に戻る</button>
+          <button class="restart" type="button" id="retry-image-button" hidden>画像を再読み込み</button>
         </div>
       </section>
       <section id="special-result-view" class="special-result" hidden aria-label="熱狂エンターテイナー型の診断結果">

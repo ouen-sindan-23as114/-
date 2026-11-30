@@ -94,6 +94,7 @@ function renderResult() {
   const [name, copy, traits, color, soft] = profiles[profileKey];
   questionView.hidden = true;
   resultView.hidden = false;
+  showResultImage();
   stepLabel.textContent = "RESULT";
   progressBar.style.width = "100%";
   progressBar.style.background = color;
@@ -166,6 +167,9 @@ function restartDiagnosis() {
   state.answers = [];
   state.profile = { name: "", favorite: "", message: "" };
   currentProfileKey = null;
+  imageGeneration++;
+  imageResultView.hidden = true;
+  resultImageFile = null;
   document.body.classList.remove("printing-special-result");
   resultView.hidden = true;
   specialResultView.hidden = true;
@@ -184,6 +188,7 @@ const imageResultView = document.getElementById("image-result-view");
 const generatedResultImage = document.getElementById("generated-result-image");
 const imageResultStatus = document.getElementById("image-result-status");
 let resultImageFile = null;
+let imageGeneration = 0;
 
 function drawTextInBox(ctx, value, box, initialSize) {
   const paragraphs = value.split(/\r?\n/);
@@ -212,9 +217,13 @@ function drawTextInBox(ctx, value, box, initialSize) {
 }
 
 async function showResultImage() {
-  const button = document.getElementById("print-button");
-  button.disabled = true;
-  button.textContent = "画像を準備中…";
+  const generation = ++imageGeneration;
+  const retryButton = document.getElementById("retry-image-button");
+  imageResultView.hidden = false;
+  generatedResultImage.hidden = true;
+  resultImageFile = null;
+  retryButton.hidden = true;
+  imageResultStatus.textContent = "画像を準備中…";
   try {
     prepareSpecialResult();
     const source = specialResultView.querySelector("img");
@@ -238,16 +247,14 @@ async function showResultImage() {
     const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
     if (!blob) throw new Error("画像を作成できませんでした");
     resultImageFile = new File([blob], "ouen-style-result.png", { type: "image/png" });
+    if (generation !== imageGeneration) return;
     generatedResultImage.src = canvas.toDataURL("image/png");
+    generatedResultImage.hidden = false;
     imageResultStatus.textContent = "";
-    resultView.hidden = true;
-    imageResultView.hidden = false;
-    window.scrollTo(0, 0);
   } catch (error) {
-    alert("画像を作成できませんでした。通信状態を確認してもう一度お試しください。");
-  } finally {
-    button.disabled = false;
-    button.textContent = "結果を画像で表示";
+    if (generation !== imageGeneration) return;
+    imageResultStatus.textContent = "画像を作成できませんでした。通信状態を確認して再読み込みしてください。";
+    retryButton.hidden = false;
   }
 }
 
@@ -263,16 +270,11 @@ document.getElementById("share-image-button").addEventListener("click", async ()
   }
 });
 
-document.getElementById("back-to-result-button").addEventListener("click", () => {
-  imageResultView.hidden = true;
-  resultView.hidden = false;
-});
+document.getElementById("retry-image-button").addEventListener("click", showResultImage);
 
 function printResult() {
   showResultImage();
 }
-
-document.getElementById("print-button").addEventListener("click", printResult);
 
 document.getElementById("special-print-button").addEventListener("click", () => {
   printResult();
