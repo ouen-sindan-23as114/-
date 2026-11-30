@@ -246,8 +246,8 @@ async function showResultImage() {
     drawTextInBox(ctx, state.profile.message, { x: w*.08, y: h*(first ? .801 : .805), width: w*.84, height: h*.125 }, w*.027);
     const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
     if (!blob) throw new Error("画像を作成できませんでした");
-    resultImageFile = new File([blob], "ouen-style-result.png", { type: "image/png" });
     if (generation !== imageGeneration) return;
+    resultImageFile = new File([blob], "ouen-style-result.png", { type: "image/png" });
     generatedResultImage.src = canvas.toDataURL("image/png");
     generatedResultImage.hidden = false;
     imageResultStatus.textContent = "";
