@@ -89,6 +89,8 @@ function renderResult() {
   const expression = Math.round((state.answers.slice(4).reduce((sum, value) => sum + value, 0) / 20) * 100);
   const profileKey = `${level(alignment)}-${level(expression)}`;
   currentProfileKey = profileKey;
+  prepareSpecialResult();
+  document.body.classList.add("printing-special-result");
   const [name, copy, traits, color, soft] = profiles[profileKey];
   questionView.hidden = true;
   resultView.hidden = false;
@@ -141,7 +143,6 @@ function prepareSpecialResult() {
   document.getElementById("special-name").textContent = state.profile.name;
   document.getElementById("special-favorite").textContent = state.profile.favorite;
   document.getElementById("special-message").textContent = state.profile.message;
-  specialResultView.hidden = false;
 }
 
 document.getElementById("profile-form").addEventListener("submit", (event) => {
@@ -165,6 +166,7 @@ function restartDiagnosis() {
   state.answers = [];
   state.profile = { name: "", favorite: "", message: "" };
   currentProfileKey = null;
+  document.body.classList.remove("printing-special-result");
   resultView.hidden = true;
   specialResultView.hidden = true;
   questionView.hidden = true;
@@ -179,17 +181,8 @@ document.getElementById("restart-button").addEventListener("click", restartDiagn
 document.getElementById("special-restart-button").addEventListener("click", restartDiagnosis);
 
 function printResult() {
-  if (currentProfileKey) {
-    prepareSpecialResult();
-    document.body.classList.add("printing-special-result");
-  }
   window.print();
 }
-
-window.addEventListener("afterprint", () => {
-  document.body.classList.remove("printing-special-result");
-  specialResultView.hidden = true;
-});
 
 document.getElementById("print-button").addEventListener("click", printResult);
 
