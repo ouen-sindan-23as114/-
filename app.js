@@ -188,8 +188,6 @@ const imageResultView = document.getElementById("image-result-view");
 const generatedResultImage = document.getElementById("generated-result-image");
 const imageResultStatus = document.getElementById("image-result-status");
 let resultImageFile = null;
-let resultPdfUrl = null;
-const openPdfLink = document.getElementById("open-pdf-link");
 let imageGeneration = 0;
 
 async function makeResultPdf(canvas) {
@@ -258,7 +256,6 @@ async function showResultImage() {
   imageResultView.hidden = false;
   generatedResultImage.hidden = true;
   resultImageFile = null;
-  openPdfLink.hidden = true;
   retryButton.hidden = true;
   imageResultStatus.textContent = "画像を準備中…";
   try {
@@ -286,10 +283,6 @@ async function showResultImage() {
     if (generation !== imageGeneration) return;
     const pdf = await makeResultPdf(canvas);
     if (generation !== imageGeneration) return;
-    if (resultPdfUrl) URL.revokeObjectURL(resultPdfUrl);
-    resultPdfUrl = URL.createObjectURL(pdf);
-    openPdfLink.href = resultPdfUrl;
-    openPdfLink.hidden = false;
     resultImageFile = new File([pdf], "ouen-style-result.pdf", { type: "application/pdf" });
     generatedResultImage.src = canvas.toDataURL("image/png");
     generatedResultImage.hidden = false;
@@ -303,13 +296,13 @@ async function showResultImage() {
 
 document.getElementById("share-image-button").addEventListener("click", async () => {
   if (!resultImageFile || !navigator.share || !navigator.canShare || !navigator.canShare({ files: [resultImageFile] })) {
-    imageResultStatus.textContent = "「PDFを開く」を押して、共有メニューからプリントしてください。";
+    imageResultStatus.textContent = "このブラウザではPDFを共有できません。iPhoneのSafariでお試しください。";
     return;
   }
   try {
     await navigator.share({ files: [resultImageFile], title: "応援スタイル診断" });
   } catch (error) {
-    if (error.name !== "AbortError") imageResultStatus.textContent = "共有できませんでした。「PDFを開く」からプリントしてください。";
+    if (error.name !== "AbortError") imageResultStatus.textContent = "共有できませんでした。iPhoneのSafariでもう一度お試しください。";
   }
 });
 
