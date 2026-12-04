@@ -47,6 +47,7 @@ const progressBar = document.getElementById("progress-bar");
 
 function renderQuestion() {
   const question = questions[state.step];
+  document.getElementById("back-question").hidden = state.step === 0;
   const kicker = document.getElementById("question-kicker");
   kicker.textContent = `${question.dimension}｜${question.item}`;
   kicker.className = `question-kicker ${question.color}-kicker`;
@@ -71,6 +72,13 @@ function choose(score) {
   state.step += 1;
   if (state.step < questions.length) renderQuestion(); else renderResult();
 }
+
+document.getElementById("back-question").addEventListener("click", () => {
+  if (state.step === 0) return;
+  state.step -= 1;
+  state.answers.pop();
+  renderQuestion();
+});
 
 function level(score) {
   if (score >= 67) return "high";

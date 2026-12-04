@@ -50,6 +50,8 @@ h2 { margin: 0; font-size: clamp(1.35rem, 4vw, 1.7rem); line-height: 1.6; letter
 .start-diagnosis { margin-top: 15px; padding: 14px 18px; cursor: pointer; border: 0; border-radius: 10px; color: #fff; background: var(--coral); font: 700 .95rem var(--font-main); }
 .start-diagnosis:hover, .start-diagnosis:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; filter: brightness(.96); }
 .answers { display: grid; gap: 12px; margin-top: 28px; }
+.back-question { margin-top: 20px; padding: 10px 14px; border: 0; border-radius: 10px; background: #eee9e1; color: var(--ink); cursor: pointer; font: 600 .9rem var(--font-main); }
+.back-question:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .answer {
   position: relative;
   display: flex;
