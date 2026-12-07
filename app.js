@@ -129,8 +129,10 @@ function renderResult() {
   document.getElementById("alignment-score").textContent = `${alignment}%`;
   document.getElementById("expression-score").textContent = `${expression}%`;
   const point = document.getElementById("chart-point");
-  point.style.left = `${chartPosition(expression)}%`;
-  point.style.bottom = `${chartPosition(alignment)}%`;
+  const xPosition = { low: 25.33, mid: 50, high: 74.67 };
+  const yPosition = { high: 22.56, mid: 50, low: 77.36 };
+  point.style.left = `${xPosition[level(expression)]}%`;
+  point.style.top = `${yPosition[level(alignment)]}%`;
   point.style.color = color;
   const traitsEl = document.getElementById("result-traits");
   traitsEl.replaceChildren();
