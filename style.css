@@ -157,4 +157,4 @@ h2 { margin: 0; font-size: clamp(1.35rem, 4vw, 1.7rem); line-height: 1.6; letter
 /* 9タイプの応援マップ */
 .chart.support-map { position: relative; height: auto; aspect-ratio: auto; margin: 20px 0 0; border: 0; background: #fff; }
 .chart.support-map img { display: block; width: 100%; height: auto; }
-.chart.support-map .chart-point { top: 50%; bottom: auto; transform: translate(-50%, -50%); font-size: clamp(1.15rem, 4vw, 1.85rem); -webkit-text-stroke: 1px #fff; transition: none; }
+.chart.support-map .chart-point { top: 50%; bottom: auto; transform: translate(-50%, -50%); font-size: clamp(1.4rem, 5vw, 2.25rem); -webkit-text-stroke: 1px #fff; transition: none; }
