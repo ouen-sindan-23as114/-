@@ -48,6 +48,7 @@ const progressBar = document.getElementById("progress-bar");
 function renderQuestion() {
   const question = questions[state.step];
   document.getElementById("back-question").hidden = state.step === 0;
+  document.getElementById("question-home-container").hidden = false;
   const kicker = document.getElementById("question-kicker");
   kicker.textContent = `${question.dimension}｜${question.item}`;
   kicker.className = `question-kicker ${question.color}-kicker`;
@@ -95,6 +96,7 @@ function chartPosition(score) {
 function renderResult() {
   const alignment = Math.round((state.answers.slice(0, 4).reduce((sum, value) => sum + value, 0) / 20) * 100);
   const expression = Math.round((state.answers.slice(4).reduce((sum, value) => sum + value, 0) / 20) * 100);
+  document.getElementById("question-home-container").hidden = true;
   const profileKey = `${level(alignment)}-${level(expression)}`;
   currentProfileKey = profileKey;
   window.favoriteFeed.start(profileKey, state.profile.favorite);
@@ -173,11 +175,11 @@ document.getElementById("profile-form").addEventListener("submit", (event) => {
   renderQuestion();
 });
 
-function restartDiagnosis() {
+function restartDiagnosis(preserveInputs = false) {
   window.favoriteFeed.stop();
   state.step = 0;
   state.answers = [];
-  state.profile = { name: "", favorite: "", message: "" };
+  if (!preserveInputs) state.profile = { name: "", favorite: "", message: "" };
   currentProfileKey = null;
   imageGeneration++;
   imageResultView.hidden = true;
@@ -189,17 +191,18 @@ function restartDiagnosis() {
   progressArea.hidden = true;
   diagnosisCard.classList.remove("has-special-result");
   document.body.classList.remove("showing-special-result");
-  document.getElementById("profile-form").reset();
+  if (!preserveInputs) document.getElementById("profile-form").reset();
+  document.getElementById("question-home-container").hidden = true;
   introView.hidden = false;
 }
 
 document.getElementById("question-home").addEventListener("click", () => {
-  restartDiagnosis();
+  restartDiagnosis(true);
   window.scrollTo(0, 0);
 });
 
-document.getElementById("restart-button").addEventListener("click", restartDiagnosis);
-document.getElementById("special-restart-button").addEventListener("click", restartDiagnosis);
+document.getElementById("restart-button").addEventListener("click", () => restartDiagnosis());
+document.getElementById("special-restart-button").addEventListener("click", () => restartDiagnosis());
 
 const imageResultView = document.getElementById("image-result-view");
 const generatedResultImage = document.getElementById("generated-result-image");
