@@ -193,6 +193,11 @@ function restartDiagnosis() {
   introView.hidden = false;
 }
 
+document.getElementById("question-home").addEventListener("click", () => {
+  restartDiagnosis();
+  window.scrollTo(0, 0);
+});
+
 document.getElementById("restart-button").addEventListener("click", restartDiagnosis);
 document.getElementById("special-restart-button").addEventListener("click", restartDiagnosis);
 
