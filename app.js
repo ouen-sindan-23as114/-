@@ -97,6 +97,7 @@ function renderResult() {
   const expression = Math.round((state.answers.slice(4).reduce((sum, value) => sum + value, 0) / 20) * 100);
   const profileKey = `${level(alignment)}-${level(expression)}`;
   currentProfileKey = profileKey;
+  window.favoriteFeed.start(profileKey, state.profile.favorite);
   prepareSpecialResult();
   document.body.classList.add("printing-special-result");
   const [name, copy, traits, color, soft] = profiles[profileKey];
@@ -173,6 +174,7 @@ document.getElementById("profile-form").addEventListener("submit", (event) => {
 });
 
 function restartDiagnosis() {
+  window.favoriteFeed.stop();
   state.step = 0;
   state.answers = [];
   state.profile = { name: "", favorite: "", message: "" };
