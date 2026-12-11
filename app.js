@@ -82,8 +82,8 @@ document.getElementById("back-question").addEventListener("click", () => {
 });
 
 function level(score) {
-  if (score >= 67) return "high";
-  if (score <= 39) return "low";
+  if (score >= 70) return "high";
+  if (score <= 50) return "low";
   return "mid";
 }
 
